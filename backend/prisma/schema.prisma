@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum StockLogType {
+  ORDER_CONFIRMED
+  ORDER_CANCELLED
+  MANUAL_ADJUSTMENT
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  products    Product[]
+}
+
+model Product {
+  id         Int         @id @default(autoincrement())
+  sku        String      @unique
+  name       String
+  categoryId Int
+  category   Category    @relation(fields: [categoryId], references: [id])
+  price      Int
+  stock      Int         @default(0)
+  unit       String      @default("pack")
+  expiryDate DateTime?
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  orderItems OrderItem[]
+  stockLogs  StockLog[]
+
+  @@index([categoryId])
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  orderNo       String      @unique
+  customerName  String
+  customerPhone String
+  address       String
+  note          String?
+  status        OrderStatus @default(PENDING)
+  totalAmount   Int         @default(0)
+  rejectReason  String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  confirmedAt   DateTime?
+  shippedAt     DateTime?
+  completedAt   DateTime?
+  cancelledAt   DateTime?
+  rejectedAt    DateTime?
+  items         OrderItem[]
+  stockLogs     StockLog[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Int
+
+  @@unique([orderId, productId])
+}
+
+model StockLog {
+  id             Int          @id @default(autoincrement())
+  productId      Int
+  product        Product      @relation(fields: [productId], references: [id])
+  orderId        Int?
+  order          Order?       @relation(fields: [orderId], references: [id])
+  type           StockLogType
+  quantityChange Int
+  stockAfter     Int
+  note           String?
+  createdAt      DateTime     @default(now())
+
+  @@index([productId])
+}
