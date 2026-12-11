@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["src", "prisma/seed.ts", "prisma.config.ts"]
+  "include": ["src", "tests", "prisma/seed.ts", "prisma.config.ts", "vitest.config.ts"]
 }

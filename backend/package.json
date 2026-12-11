@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "prisma migrate dev",
+    "db:migrate:test": "DOTENV_CONFIG_PATH=.env.test prisma migrate deploy",
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed"
   },
